@@ -55,7 +55,8 @@ enum extra_keycodes {
   KC_TRMR, // terminal right
   KC_TMUX, // tmux prefix
   KC_E_AP,
-  KC_DTOG
+  KC_DTOG,
+  KC_DRST
 };
 
 static bool left_shift = false;
@@ -82,7 +83,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______),
 
     [PER_BASE] = LAYOUT_iso_85(
-        XXXXXXX,  KC_LGUI,  KC_OE,    KC_W,     KC_F,     KC_P,     KC_B,     KC_J,     KC_L,     KC_U,     KC_Y,     KC_AE,    KC_AO,    XXXXXXX,  UG_NEXT,  UG_TOGG,
+        KC_DRST,  KC_LGUI,  KC_OE,    KC_W,     KC_F,     KC_P,     KC_B,     KC_J,     KC_L,     KC_U,     KC_Y,     KC_AE,    KC_AO,    XXXXXXX,  UG_NEXT,  UG_TOGG,
         XXXXXXX,  KC_Q,     KC_A,     KC_R,     KC_S,     KC_T,     KC_G,     KC_M,     KC_N,     KC_E,     KC_I,     KC_O,     KC_QUOT,  KC_BSPC,            XXXXXXX,
         XXXXXXX,  KC_Z,     KC_X,     KC_C,     KC_D,     KC_V,     KC_BTN3,  KC_K,     KC_H,     KC_COMM,  KC_DOT,   KC_SLSH,  XXXXXXX,                      XXXXXXX,
         XXXXXXX,  XXXXXXX,  XXXXXXX,  ESC_FUN,  SPC_NUM,  TAB_UTIL, KC_ENT,   BSPC_SYM, DEL_MISC, XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ENT,             XXXXXXX,
@@ -137,6 +138,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       dynamic_mode_enabled = !dynamic_mode_enabled;
       dynamic_typing_reset();
     }
+    return false;
+  }
+  if (keycode == KC_DRST) {
+    if (record->event.pressed) dynamic_typing_reset();
     return false;
   }
   if (!dynamic_typing_process(keycode, record, dynamic_mode_enabled &&
