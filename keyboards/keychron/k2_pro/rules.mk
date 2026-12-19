@@ -6,4 +6,3 @@ SRC += matrix.c
 
 include keyboards/keychron/bluetooth/bluetooth.mk
 
-
