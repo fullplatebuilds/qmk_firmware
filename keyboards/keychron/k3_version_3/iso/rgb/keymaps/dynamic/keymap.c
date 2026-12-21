@@ -17,6 +17,7 @@
 #include QMK_KEYBOARD_H
 #include "keychron_common.h"
 #include "dynamic_qmk.h"
+#include "quick_numbers.h"
 
 enum layers {
   STD_BASE,
@@ -26,7 +27,7 @@ enum layers {
   PER_NUMBERS_NAVIGATION,
   PER_UTILS,
   PER_SYMBOLS,
-  PER_MISC,
+  PER_QUICK_NUMBERS,
   GAME_1_GENSHIN,
   GAME_2,
   G1_MOD,
@@ -37,7 +38,6 @@ enum layers {
 #define SPC_NUM LT(PER_NUMBERS_NAVIGATION, KC_SPC)
 #define TAB_UTIL LT(PER_UTILS, KC_TAB)
 #define BSPC_SYM LT(PER_SYMBOLS, KC_BSPC)
-#define DEL_MISC LT(PER_MISC, KC_DEL)
 
 // Nav layer defines
 #define KC_UNDO LCTL(KC_Z)
@@ -62,6 +62,8 @@ enum extra_keycodes {
   KC_DRST,
   KC_GTOG,
   KC_GNXT,
+  KC_NLAY,
+  KC_NLCK,
 };
 
 static bool left_shift = false;
@@ -71,6 +73,17 @@ static bool dynamic_mode_enabled = false;
 static bool game_mode_enabled = false;
 static const uint8_t game_layers[] = {GAME_1_GENSHIN, GAME_2};
 static uint8_t current_game;
+static quick_numbers_state_t numbers_state;
+
+static void set_numbers_state(quick_numbers_state_t next) {
+  bool was_active = numbers_state != NUMBERS_OFF;
+  bool active = next != NUMBERS_OFF;
+  numbers_state = next;
+  if (active == was_active) return;
+  if (active) layer_on(PER_QUICK_NUMBERS);
+  else layer_off(PER_QUICK_NUMBERS);
+  dynamic_typing_reset();
+}
 
 #ifdef RGB_MATRIX_ENABLE
 #define MODE_INDICATOR_DURATION 1000
@@ -86,12 +99,9 @@ static mode_indicator_t dynamic_indicator, game_indicator;
 static bool indicator_rgb_forced;
 static uint8_t indicator_previous_mode;
 static hsv_t indicator_previous_hsv;
+static uint8_t numbers_indicator_led = NO_LED;
 
-static void start_mode_indicator(mode_indicator_t *indicator, keypos_t key, bool white) {
-  uint8_t led = g_led_config.matrix_co[key.row][key.col];
-  if (led == NO_LED) return;
-
-  *indicator = (mode_indicator_t){timer_read32(), led, white, true};
+static void ensure_indicator_lighting(void) {
   if (!rgb_matrix_is_enabled()) {
     indicator_previous_mode = rgb_matrix_get_mode();
     indicator_previous_hsv = rgb_matrix_get_hsv();
@@ -100,6 +110,13 @@ static void start_mode_indicator(mode_indicator_t *indicator, keypos_t key, bool
     rgb_matrix_sethsv_noeeprom(indicator_previous_hsv.h, indicator_previous_hsv.s, 0);
     indicator_rgb_forced = true;
   }
+}
+
+static void start_mode_indicator(mode_indicator_t *indicator, keypos_t key, bool white) {
+  uint8_t led = g_led_config.matrix_co[key.row][key.col];
+  if (led == NO_LED) return;
+  *indicator = (mode_indicator_t){timer_read32(), led, white, true};
+  ensure_indicator_lighting();
 }
 
 static void restore_indicator_lighting(void) {
@@ -117,7 +134,9 @@ static bool indicator_is_current(const mode_indicator_t *indicator) {
 void housekeeping_task_user(void) {
   dynamic_indicator.active = indicator_is_current(&dynamic_indicator);
   game_indicator.active = indicator_is_current(&game_indicator);
-  if (!dynamic_indicator.active && !game_indicator.active) restore_indicator_lighting();
+  if (!dynamic_indicator.active && !game_indicator.active && numbers_state == NUMBERS_OFF) {
+    restore_indicator_lighting();
+  }
 }
 
 static void draw_mode_indicator(const mode_indicator_t *indicator, uint8_t led_min, uint8_t led_max) {
@@ -130,11 +149,16 @@ static void draw_mode_indicator(const mode_indicator_t *indicator, uint8_t led_m
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
   draw_mode_indicator(&dynamic_indicator, led_min, led_max);
   draw_mode_indicator(&game_indicator, led_min, led_max);
+  if (numbers_state != NUMBERS_OFF && numbers_indicator_led >= led_min && numbers_indicator_led < led_max) {
+    if (numbers_state == NUMBERS_LOCKED) rgb_matrix_set_color(numbers_indicator_led, 255, 120, 0);
+    else rgb_matrix_set_color(numbers_indicator_led, 0, 170, 255);
+  }
   return true;
 }
 #endif
 
 static void change_game(bool next, keypos_t toggle_key) {
+  set_numbers_state(NUMBERS_OFF);
   layer_off(G1_MOD);
   layer_off(game_layers[current_game]);
   if (next) {
@@ -152,6 +176,7 @@ static void change_game(bool next, keypos_t toggle_key) {
 }
 
 layer_state_t default_layer_state_set_user(layer_state_t state) {
+  if (get_highest_layer(state) != PER_BASE) set_numbers_state(NUMBERS_OFF);
   if (game_mode_enabled && get_highest_layer(state) != PER_BASE) {
     game_mode_enabled = false;
     layer_off(G1_MOD);
@@ -183,7 +208,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_DRST,  KC_LGUI,  KC_OE,    KC_W,     KC_F,     KC_P,     KC_B,     KC_J,     KC_L,     KC_U,     KC_Y,     KC_AE,    KC_AO,    XXXXXXX,  UG_NEXT,  UG_TOGG,
         XXXXXXX,  KC_Q,     KC_A,     KC_R,     KC_S,     KC_T,     KC_G,     KC_M,     KC_N,     KC_E,     KC_I,     KC_O,     KC_QUOT,  KC_BSPC,            XXXXXXX,
         XXXXXXX,  KC_Z,     KC_X,     KC_C,     KC_D,     KC_V,     KC_BTN3,  KC_K,     KC_H,     KC_COMM,  KC_DOT,   KC_SLSH,  XXXXXXX,                      XXXXXXX,
-        XXXXXXX,  XXXXXXX,  XXXXXXX,  ESC_FUN,  SPC_NUM,  TAB_UTIL, KC_ENT,   BSPC_SYM, DEL_MISC, XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ENT,             XXXXXXX,
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  ESC_FUN,  SPC_NUM,  TAB_UTIL, KC_ENT,   BSPC_SYM, KC_NLAY,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ENT,             XXXXXXX,
         KC_GNXT,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LALT,  KC_LCTL,  KC_LSFT,  KC_RCTL,  KC_RALT,  KC_RSFT,  XXXXXXX,  XXXXXXX,            XXXXXXX,  KC_UP,    XXXXXXX,
         KC_GTOG,  KC_DTOG,  XXXXXXX,                                KC_LGUI,                                XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
@@ -219,13 +244,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  _______,  _______,  KC_LALT,  KC_LCTL,  KC_LSFT,  KC_RCTL,  KC_RALT,  KC_RSFT,  _______,  _______,            _______,  KC_UP,    _______,
         _______,  _______,  _______,                                KC_LGUI,                                _______,  _______,  _______,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
-    [PER_MISC] = LAYOUT_iso_85(
-        _______,  KC_LGUI,  KC_3,     _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  UG_NEXT,  UG_TOGG,
-        _______,  _______,  _______,  _______,  _______,  _______,  KC_UNDO,  _______,  _______,  KC_E_AP,  _______,  _______,  _______,  KC_BSPC,            _______,
-        _______,  _______,  _______,  _______,  _______,  KC_REDO,  _______,  _______,  _______,  _______,  _______,  _______,  _______,                      _______,
-        _______,  _______,  _______,  KC_APP,   KC_SPC,   KC_TAB,   KC_ENT,   KC_NO,    KC_TRNS,  _______,  _______,  _______,  _______,  KC_ENT,             _______,
-        _______,  _______,  _______,  _______,  KC_LALT,  KC_LCTL,  KC_LSFT,  KC_RCTL,  KC_RALT,  KC_RSFT,  _______,  _______,            _______,  KC_UP,    _______,
-        _______,  _______,  _______,                                KC_LGUI,                                _______,  _______,  _______,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+    [PER_QUICK_NUMBERS] = LAYOUT_iso_85(
+        XXXXXXX,  XXXXXXX,  KC_EXLM,  KC_AT,    KC_HASH,  KC_DLR,   KC_PERC,  KC_CIRC,  KC_AMPR,  KC_ASTR,  KC_LPRN,  KC_RPRN,  XXXXXXX,  XXXXXXX,  KC_DEL,   XXXXXXX,
+        XXXXXXX,  KC_NLCK,  KC_5,     KC_4,     KC_3,     KC_1,     KC_2,     KC_6,     KC_0,     KC_7,     KC_8,     KC_9,     KC_QUOT,  KC_BSPC,            XXXXXXX,
+        XXXXXXX,  KC_MINS,  KC_PLUS,  KC_EQL,   KC_COLN,  KC_SCLN,  XXXXXXX,  KC_LBRC,  KC_RBRC,  KC_COMM,  KC_DOT,   KC_SLSH,  XXXXXXX,                      XXXXXXX,
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_SPC,   KC_TAB,   XXXXXXX,  KC_BSPC,  KC_NLAY,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,            XXXXXXX,
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LSFT,  XXXXXXX,  XXXXXXX,  KC_RSFT,  XXXXXXX,  XXXXXXX,            XXXXXXX,  XXXXXXX,   XXXXXXX,
+        KC_GTOG,  XXXXXXX,  XXXXXXX,                                XXXXXXX,                                XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,   XXXXXXX),
 
     [GAME_1_GENSHIN] = LAYOUT_iso_85(
         XXXXXXX,  XXXXXXX,  KC_3,     KC_W,     KC_E,     KC_T,     KC_R,     KC_Y,     KC_U,     KC_F7,    KC_O,     KC_P,     XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,
@@ -253,7 +278,34 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+  if (keycode != KC_NLAY) return true;
+  if (!game_mode_enabled && (!record->event.pressed || numbers_state != NUMBERS_OFF ||
+      get_highest_layer(layer_state | default_layer_state) == PER_BASE)) {
+    set_numbers_state(quick_numbers_next(numbers_state,
+      record->event.pressed ? NUMBERS_THUMB_DOWN : NUMBERS_THUMB_UP));
+#ifdef RGB_MATRIX_ENABLE
+    if (record->event.pressed && numbers_state != NUMBERS_OFF) {
+      numbers_indicator_led = g_led_config.matrix_co[record->event.key.row][record->event.key.col];
+      if (numbers_indicator_led != NO_LED) ensure_indicator_lighting();
+    }
+#endif
+  }
+  return false;
+}
+
+void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
+  // Let QMK resolve and cache the action before dropping the layer, including for KC_NO.
+  if (numbers_state != NUMBERS_OFF && record->event.pressed && IS_KEYEVENT(record->event)) {
+    set_numbers_state(quick_numbers_next(numbers_state, NUMBERS_OTHER_DOWN));
+  }
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+  if (keycode == KC_NLCK) {
+    if (record->event.pressed) set_numbers_state(quick_numbers_next(numbers_state, NUMBERS_LOCK_DOWN));
+    return false;
+  }
 #ifdef RGB_MATRIX_ENABLE
   if (indicator_rgb_forced && IS_UNDERGLOW_KEYCODE(keycode)) {
     dynamic_indicator.active = game_indicator.active = false;
