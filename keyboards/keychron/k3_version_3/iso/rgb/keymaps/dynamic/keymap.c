@@ -208,7 +208,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_DRST,  KC_LGUI,  KC_OE,    KC_W,     KC_F,     KC_P,     KC_B,     KC_J,     KC_L,     KC_U,     KC_Y,     KC_AE,    KC_AO,    XXXXXXX,  UG_NEXT,  UG_TOGG,
         XXXXXXX,  KC_Q,     KC_A,     KC_R,     KC_S,     KC_T,     KC_G,     KC_M,     KC_N,     KC_E,     KC_I,     KC_O,     KC_QUOT,  KC_BSPC,            XXXXXXX,
         XXXXXXX,  KC_Z,     KC_X,     KC_C,     KC_D,     KC_V,     KC_BTN3,  KC_K,     KC_H,     KC_COMM,  KC_DOT,   KC_SLSH,  XXXXXXX,                      XXXXXXX,
-        XXXXXXX,  XXXXXXX,  XXXXXXX,  ESC_FUN,  SPC_NUM,  TAB_UTIL, KC_ENT,   BSPC_SYM, KC_NLAY,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ENT,             XXXXXXX,
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  ESC_FUN,  SPC_NUM,  TAB_UTIL, KC_ENT,   BSPC_SYM, KC_NLAY,  KC_DEL,   XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ENT,             XXXXXXX,
         KC_GNXT,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LALT,  KC_LCTL,  KC_LSFT,  KC_RCTL,  KC_RALT,  KC_RSFT,  XXXXXXX,  XXXXXXX,            XXXXXXX,  KC_UP,    XXXXXXX,
         KC_GTOG,  KC_DTOG,  XXXXXXX,                                KC_LGUI,                                XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
@@ -245,17 +245,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  _______,                                KC_LGUI,                                _______,  _______,  _______,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [PER_QUICK_NUMBERS] = LAYOUT_iso_85(
-        XXXXXXX,  XXXXXXX,  KC_EXLM,  KC_AT,    KC_HASH,  KC_DLR,   KC_PERC,  KC_CIRC,  KC_AMPR,  KC_ASTR,  KC_LPRN,  KC_RPRN,  XXXXXXX,  XXXXXXX,  KC_DEL,   XXXXXXX,
-        XXXXXXX,  KC_NLCK,  KC_5,     KC_4,     KC_3,     KC_1,     KC_2,     KC_6,     KC_0,     KC_7,     KC_8,     KC_9,     KC_QUOT,  KC_BSPC,            XXXXXXX,
+        XXXXXXX,  XXXXXXX,  KC_EXLM,  KC_AT,    KC_HASH,  KC_DLR,   KC_PERC,  KC_CIRC,  KC_AMPR,  KC_ASTR,  KC_LPRN,  KC_RPRN,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,
+        XXXXXXX,  KC_NLCK,  KC_4,     KC_3,     KC_2,     KC_1,     KC_8,     KC_9,     KC_0,     KC_5,     KC_6,     KC_7,     KC_QUOT,  KC_BSPC,            XXXXXXX,
         XXXXXXX,  KC_MINS,  KC_PLUS,  KC_EQL,   KC_COLN,  KC_SCLN,  XXXXXXX,  KC_LBRC,  KC_RBRC,  KC_COMM,  KC_DOT,   KC_SLSH,  XXXXXXX,                      XXXXXXX,
-        XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_SPC,   KC_TAB,   XXXXXXX,  KC_BSPC,  KC_NLAY,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,            XXXXXXX,
-        XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LSFT,  XXXXXXX,  XXXXXXX,  KC_RSFT,  XXXXXXX,  XXXXXXX,            XXXXXXX,  XXXXXXX,   XXXXXXX,
-        KC_GTOG,  XXXXXXX,  XXXXXXX,                                XXXXXXX,                                XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,   XXXXXXX),
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ESC,   KC_SPC,   KC_TAB,   KC_ENT,   KC_BSPC,  KC_NLAY,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,            XXXXXXX,
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LALT,  KC_LCTL,  KC_LSFT,  KC_RCTL,  KC_RALT,  KC_RSFT,  XXXXXXX,  XXXXXXX,            XXXXXXX,  KC_UP,    XXXXXXX,
+        KC_GTOG,  XXXXXXX,  XXXXXXX,                                KC_LGUI,                                XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     [GAME_1_GENSHIN] = LAYOUT_iso_85(
         XXXXXXX,  XXXXXXX,  KC_3,     KC_W,     KC_E,     KC_T,     KC_R,     KC_Y,     KC_U,     KC_F7,    KC_O,     KC_P,     XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,
-        XXXXXXX,  KC_Q,     KC_A,     KC_S,     KC_D,     KC_F,     KC_M,     KC_G,     KC_J,     XXXXXXX,  KC_L,     XXXXXXX,  XXXXXXX,  _______,            XXXXXXX,
-        XXXXXXX,  KC_Z,     KC_B,     KC_B,     KC_C,     KC_V,     KC_BTN3,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,                      XXXXXXX,
+        XXXXXXX,  KC_Q,     KC_A,     KC_S,     KC_D,     KC_F,     KC_G,     KC_H,     KC_J,     XXXXXXX,  KC_Z,     XXXXXXX,  XXXXXXX,  _______,            XXXXXXX,
+        XXXXXXX,  KC_NUHS,  KC_B,     KC_B,     KC_C,     KC_V,     KC_BTN3,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,                      XXXXXXX,
         XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ESC,   KC_SPC, MO(G1_MOD), KC_ENT,   KC_NO,    XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,            XXXXXXX,
         _______,  XXXXXXX,  XXXXXXX,  KC_LSFT,  KC_LALT,  KC_LCTL,  KC_X,     KC_RCTL,  KC_RALT,  KC_RSFT,  XXXXXXX,  XXXXXXX,            XXXXXXX,  _______,  XXXXXXX,
         _______,  XXXXXXX,  XXXXXXX,                                KC_LGUI,                                XXXXXXX,  XXXXXXX,  _______,  _______,  _______,  _______),
@@ -269,8 +269,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______),
 
     [G1_MOD] = LAYOUT_iso_85(
-        XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_W,     KC_2,     KC_3,     _______,  _______,  _______,  _______,  _______,  _______,  XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,
-        XXXXXXX,  KC_1,     KC_1,     KC_S,     KC_L,     KC_4,     KC_5,     _______,  KC_J,     KC_E_AP,  KC_L,     _______,  XXXXXXX,  _______,            XXXXXXX,
+        XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_W,     KC_3,     KC_4,     _______,  _______,  _______,  _______,  _______,  _______,  XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,
+        XXXXXXX,  KC_1,     KC_1,     KC_S,     KC_Z,     KC_5,     KC_6,     _______,  KC_J,     KC_E_AP,  KC_Z,     _______,  XXXXXXX,  _______,            XXXXXXX,
         XXXXXXX,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,    KC_BTN3,  _______,  _______,  _______,  _______,  _______,  XXXXXXX,                      XXXXXXX,
         XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_ESC,   KC_SPC,   _______,  KC_ENT,   KC_NO,    _______,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,            XXXXXXX,
         _______,  XXXXXXX,  XXXXXXX,  XXXXXXX,  KC_LALT,  KC_LCTL,  KC_LSFT,  KC_RCTL,  KC_RALT,  XXXXXXX,  XXXXXXX,  XXXXXXX,            XXXXXXX,  _______,  XXXXXXX,
